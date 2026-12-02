@@ -1,0 +1,22 @@
+Fecha,Entorno,Comando o prueba,Esperado,Obtenido,Estado,Nota
+2026-11-29,macOS arm64 Python 3.9.6 Node 24.20.0,python3 -m venv .venv + pip install -r requirements.txt,Dependencias instaladas,Flask 3.0.3 ReportLab 4.2.2 openpyxl 3.1.5 qrcode 7.4.2 Pillow 10.4.0,APROBADO,
+2026-11-29,macOS,npm install,Dependencia MediaPipe,`@mediapipe/tasks-vision` 0.10.14 instalado,APROBADO,Lockfile package-lock.json generado
+2026-11-29,macOS,python scripts/seed_demo.py,Semilla reproducible,12 monturas y 228 eventos ficticios; 3 cuentas demo,APROBADO,
+2026-11-29,macOS,python scripts/setup_assets.py,Recursos locales,4 archivos WASM + vision_bundle.mjs + face_landmarker.task 3758596 bytes + 13 PNG,APROBADO,Modelo descargado de storage.googleapis.com
+2026-11-29,macOS,python -m pytest tests -q,Pruebas unitarias y API,42 passed in 2.79s,APROBADO,Estado aislado en directorio temporal
+2026-11-29,macOS,GET /api/health,200 ok,200 con 12 monturas y 2 ópticas,APROBADO,
+2026-11-29,macOS,GET / /optica /admin /cliente/OPT01,Render de plantillas,200 en las cuatro rutas,APROBADO,
+2026-11-29,macOS,GET /static/vendor/mediapipe/vision_bundle.mjs y wasm,Recursos servidos localmente,200,APROBADO,
+2026-11-29,macOS,GET /static/models/face_landmarker.task,Modelo servido localmente,200,APROBADO,
+2026-11-29,macOS,GET /static/monturas/a101.png,PNG con transparencia,200 image/png,APROBADO,
+2026-11-29,Chrome /openPreview,GET /cliente/OPT01,Carga sin errores de consola,"Face Landmarker listo · delegado GPU; 10 módulos y modelo 200; sin errores",APROBADO,Modales y barra de estado corregidos con [hidden]
+2026-11-29,Chrome,Aceptar consentimiento y avanzar,POST 201 y paso 2 activo,"POST /api/consentimiento 201; paso '2 Captura'; modelo 'listo (GPU)'",APROBADO,
+2026-11-29,Chrome,Subir PNG sin rostro y analizar,Rechazo con motivo visible,"Mensaje 'No se detectó ningún rostro'; validación rostro en error; permanece en captura",APROBADO,Demuestra modelo IMAGE y validación de foto
+2026-11-29,Chrome,Login de óptica y dashboard,Render de métricas y gráfico,"6 tarjetas; capital S/ 520.00; gráfico 1052x440; catálogo 6 filas; QR 200",APROBADO,Salir y volver a entrar repetido correctamente
+2026-11-29,Chrome,Login de admin y monitoreo,Listado y monitoreo,"2 ópticas; 2 filas de monitoreo; 4 tarjetas; 'sin alerta'",APROBADO,
+2026-11-29,Chrome /vision/probador-virtual.js,Geometría del probador con landmarks sintéticos,Ancho = 1.14 × distancia entre esquinas oculares y centro en la línea de los iris,"Ancho dibujado 58 px vs 58.4 esperado; centroX 153.5 vs 153.6; puente sobre la línea de iris",APROBADO,Landmarks sintéticos; no requiere cámara
+2026-11-29,Chrome /vision/probador-virtual.js,Inclinación y espejo,La montura gira con la línea de los ojos y el espejo se aplica una vez,"Borde superior 103 px (izquierda) y 116 px (derecha) con ojos de 108 y 127 px; centro espejado coherente",APROBADO,
+2026-11-29,macOS,PNG de monturas centrados en el puente,Centro alfa = centro de imagen,"922x274 con centro de alfa 137.5 y mitad 137.0 en los 12 PNG",APROBADO,Regenerados por setup_assets.py
+2026-11-29,Dispositivo con cámara,Seguimiento real del rostro con landmarks,Overlay anclado a ojos,No probado,NO EJECUTADO,Requiere permiso de cámara del usuario
+2026-11-29,Dispositivo con cámara,Análisis con rostro real y seis formas,Forma y colorimetría,No probado,NO EJECUTADO,Sin foto facial autorizada
+2026-11-29,Smartphone,Lectura del QR y apertura del catálogo,Catálogo actualizado,No probado,NO EJECUTADO,localhost no es accesible desde otro dispositivo sin HTTPS

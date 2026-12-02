@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+{% block titulo %}Panel de óptica · OptiVision IA{% endblock %}
+{% block clase_cuerpo %}cuerpo--app{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/panel-gestion.css') }}">
+{% endblock %}
+{% block cabecera %}{% endblock %}
+{% block pie %}{% endblock %}
+{% block contenido %}
+<section class="acceso" id="vista-acceso">
+  <div class="acceso__caja">
+    <a class="marca acceso__marca" href="{{ url_for('portada') }}">
+      <svg class="marca__logo" viewBox="0 0 44 22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <rect x="2" y="4" width="16" height="14" rx="6"/>
+        <rect x="26" y="4" width="16" height="14" rx="6"/>
+        <path d="M18 10.5h8M11 4 9 1M33 4l2-3"/>
+      </svg>
+      <span>OptiVision <em>IA</em></span>
+    </a>
+    <div class="tarjeta">
+      <p class="etiqueta">Panel de óptica</p>
+      <h1>Iniciar sesión</h1>
+      <p class="nota">Se necesitan las dos credenciales: la de la óptica titular y la del trabajador autorizado.</p>
+      <form id="form-login" class="formulario">
+        <div class="grupo-login">
+          <p class="etiqueta">1 · Cuenta de la óptica</p>
+          <label class="campo"><span>Correo de la óptica</span><input type="email" name="correo" required autocomplete="username" value="gno@demo.local"></label>
+          <label class="campo"><span>Contraseña de la óptica</span><input type="password" name="clave" required autocomplete="current-password" value="Demo1234"></label>
+        </div>
+        <div class="grupo-login">
+          <p class="etiqueta">2 · Cuenta del trabajador</p>
+          <label class="campo"><span>Correo del trabajador</span><input type="email" name="correo_trabajador" required autocomplete="username" value="trabajador.gno@demo.local"></label>
+          <label class="campo"><span>Contraseña del trabajador</span><input type="password" name="clave_trabajador" required autocomplete="current-password" value="Trabajo1234"></label>
+        </div>
+        <button class="boton boton--primario" type="submit">Acceder al panel</button>
+        <p class="aviso" id="aviso-login" hidden></p>
+        <div class="autollenar">
+          <p class="nota">Rellenar automáticamente con una óptica de demo:</p>
+          <div class="acciones">
+            <button class="boton boton--secundario" type="button" data-demo="gno">GNO</button>
+            <button class="boton boton--secundario" type="button" data-demo="ecolen">EcoLen</button>
+          </div>
+        </div>
+      </form>
+      <p class="nota">GNO: <code>gno@demo.local</code> / <code>Demo1234</code> + <code>trabajador.gno@demo.local</code> / <code>Trabajo1234</code><br>
+        EcoLen: <code>ecolen@demo.local</code> / <code>Demo1234</code> + <code>trabajador.ecolen@demo.local</code> / <code>Trabajo1234</code></p>
+      <div class="acciones acciones--separadas">
+        <button class="boton boton--fantasma" id="btn-recuperar">Olvidé mi contraseña</button>
+        <button class="boton boton--fantasma" id="btn-registro">Registrar óptica</button>
+      </div>
+      <div class="buzon-simulado" id="buzon-simulado" hidden>
+        <h3>Buzón simulado local</h3>
+        <p class="nota">No se envían correos reales. Los mensajes se guardan en <code>data/buzon.json</code>.</p>
+        <div id="buzon-lista"></div>
+      </div>
+    </div>
+    <p class="nota nota--centro">Demo local · datos ficticios · sin servicios en la nube.</p>
+  </div>
+</section>
+
+<section class="app" id="vista-panel" hidden>
+  <aside class="lateral" aria-label="Navegación del panel">
+    <a class="lateral__marca" href="{{ url_for('portada') }}">
+      <svg viewBox="0 0 44 22" width="34" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <rect x="2" y="4" width="16" height="14" rx="6"/>
+        <rect x="26" y="4" width="16" height="14" rx="6"/>
+        <path d="M18 10.5h8M11 4 9 1M33 4l2-3"/>
+      </svg>
+      <span>OptiVision <em>IA</em></span>
+    </a>
+    <nav class="pestanas lateral__nav" id="pestanas" aria-label="Secciones del panel">
+      <button class="pestana activa" data-vista="dashboard">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17V4M3 17h14M7 13v3M11 9v7M15 6v10"/></svg>
+        Dashboard
+      </button>
+      <button class="pestana" data-vista="catalogo">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="6" width="6.5" height="5.5" rx="2.4"/><rect x="11.5" y="6" width="6.5" height="5.5" rx="2.4"/><path d="M8.5 8.6h3M5.2 6 4 3.6M14.8 6 16 3.6"/></svg>
+        Catálogo
+      </button>
+      <button class="pestana" data-vista="inventario">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h14v11H3zM3 6l2-3h10l2 3M8 10h4"/></svg>
+        Inventario
+      </button>
+      <button class="pestana" data-vista="ventas">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="5" cy="16" r="1.4"/><circle cx="14" cy="16" r="1.4"/><path d="M3 4h2l2 9h8l2-6H6"/></svg>
+        Ventas
+      </button>
+      <button class="pestana" data-vista="reportes">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2.5h7l3 3v12H5zM12 2.5v3h3M8 10h4M8 13h4"/></svg>
+        Reportes
+      </button>
+      <button class="pestana" data-vista="qr">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><path d="M11 11h2v2h-2zM15 11h2v2M11 15h2M15 15h2v2h-2z"/></svg>
+        QR
+      </button>
+    </nav>
+    <div class="lateral__pie">
+      <div class="lateral__separador"></div>
+      <p class="lateral__etiqueta">Modo óptica</p>
+      <a class="boton boton--claro" href="#" id="enlace-cliente" target="_blank" rel="noopener">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14M12 5l5 5-5 5"/></svg>
+        Ver catálogo cliente
+      </a>
+    </div>
+  </aside>
+
+  <div class="app__cuerpo">
+    <header class="app-barra">
+      <div>
+        <p class="app-barra__miga" id="optica-etiqueta">Óptica</p>
+        <h1 id="optica-nombre">Panel</h1>
+      </div>
+      <div class="acciones">
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.7 10 3l7 5.7V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1Z"/></svg>
+        </span>
+        <button class="boton boton--secundario" id="btn-logout">Salir</button>
+      </div>
+    </header>
+
+    <!-- Resumen -->
+    <section class="vista activa" data-vista="dashboard">
+      <div class="fila-filtros tarjeta">
+        <label class="campo"><span>Periodo</span>
+          <select id="filtro-periodo">
+            <option value="7">Últimos 7 días</option>
+            <option value="30" selected>Últimos 30 días</option>
+            <option value="90">Últimos 90 días</option>
+            <option value="365">Último año</option>
+          </select>
+        </label>
+        <label class="campo"><span>Desde (opcional)</span>
+          <input type="date" id="filtro-desde">
+        </label>
+        <label class="campo"><span>Hasta (opcional)</span>
+          <input type="date" id="filtro-hasta">
+        </label>
+        <label class="campo"><span>Umbral baja rotación (días)</span>
+          <input type="number" id="filtro-umbral" min="1" max="3650" value="90">
+        </label>
+        <button class="boton boton--primario" id="btn-actualizar">Actualizar</button>
+        <div class="acciones acciones--separadas">
+          <a class="boton boton--fantasma" id="btn-pdf" href="#" target="_blank" rel="noopener">PDF sugerencias</a>
+          <a class="boton boton--fantasma" id="btn-csv" href="#">CSV del panel</a>
+        </div>
+      </div>
+
+      <div class="rejilla rejilla--tarjetas" id="tarjetas-metricas"></div>
+
+      <div class="rejilla rejilla--dos">
+        <article class="tarjeta">
+          <h3>Actividad por día</h3>
+          <canvas id="grafico-actividad" height="220"></canvas>
+          <p class="nota">Fuente: eventos del estado local. No hay cifras escritas a mano.</p>
+        </article>
+        <article class="tarjeta">
+          <h3>Rotación de inventario <span class="pildora pildora--alerta" id="contador-baja">0</span></h3>
+          <div class="rotacion-inventario">
+            <canvas id="grafico-rotacion" width="180" height="180" role="img" aria-label="Distribución de monturas por rotación"></canvas>
+            <ul class="rotacion-leyenda" id="leyenda-rotacion"></ul>
+          </div>
+          <p class="nota">Alta: con venta en el periodo · Media: sin venta reciente · Baja: más de <span id="rotacion-umbral">90</span> días sin venta.</p>
+          <div class="tabla-scroll">
+            <table class="tabla" id="tabla-baja">
+              <thead><tr><th>Montura</th><th>Días</th><th>Stock</th><th>Forma</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="nota" id="nota-baja"></p>
+        </article>
+      </div>
+
+      <div class="rejilla rejilla--dos">
+        <article class="tarjeta">
+          <h3>Ranking del periodo</h3>
+          <div class="pestanas pestanas--mini" id="pestanas-ranking">
+            <button class="pestana activa" data-ranking="venta">Ventas</button>
+            <button class="pestana" data-ranking="prueba">Pruebas</button>
+            <button class="pestana" data-ranking="recomendacion">Recomendaciones</button>
+          </div>
+          <div class="tabla-scroll">
+            <table class="tabla" id="tabla-ranking">
+              <thead><tr><th>#</th><th>Montura</th><th>Total</th><th>Stock</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="tarjeta">
+          <h3>Capital inmovilizado</h3>
+          <p class="cifra-grande" id="capital-total">S/ 0.00</p>
+          <p class="nota">Costo de compra × stock de monturas con más de <span id="capital-umbral">90</span> días sin venta.</p>
+          <div class="tabla-scroll">
+            <table class="tabla" id="tabla-capital">
+              <thead><tr><th>Montura</th><th>Stock</th><th>Costo</th><th>Subtotal</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="aviso" id="aviso-costos" hidden></p>
+        </article>
+      </div>
+
+      <article class="tarjeta">
+        <h3>Sugerencias de reposición</h3>
+        <div class="rejilla rejilla--dos">
+          <div>
+            <h4>Reponer</h4>
+            <ul class="lista-sugerencias" id="lista-reponer"></ul>
+          </div>
+          <div>
+            <h4>Evitar reponer</h4>
+            <ul class="lista-sugerencias" id="lista-evitar"></ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Catálogo -->
+    <section class="vista" data-vista="catalogo">
+      <div class="fila-filtros tarjeta">
+        <button class="boton boton--primario" id="btn-nueva-montura">Nueva montura</button>
+        <label class="boton boton--secundario">
+          Importar CSV/XLSX
+          <input type="file" id="input-importar" accept=".csv,.xlsx" hidden>
+        </label>
+        <a class="boton boton--fantasma" href="/api/optica/plantilla.csv">Plantilla CSV</a>
+        <input type="search" id="buscador-catalogo" placeholder="Buscar marca, modelo o color" aria-label="Buscar en el catálogo">
+      </div>
+      <div id="reporte-importacion" class="reporte" hidden></div>
+      <div class="tarjeta">
+        <div class="tabla-scroll">
+          <table class="tabla tabla--catalogo" id="tabla-catalogo">
+            <thead>
+              <tr><th>Montura</th><th>Forma</th><th>Material y color</th><th>Medidas</th><th>Precio</th><th>Costo</th>
+                <th>Stock</th><th>Estado</th><th>Impulso</th><th>Acciones</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventario -->
+    <section class="vista" data-vista="inventario">
+      <div class="fila-filtros tarjeta">
+        <p class="nota">Pulsa una columna para ordenar. El capital usa costo de compra × stock.</p>
+        <button class="boton boton--secundario" id="btn-actualizar-inventario">Actualizar inventario</button>
+      </div>
+      <article class="tarjeta">
+        <h3>Existencias y rotación</h3>
+        <p class="nota" id="resumen-inventario">—</p>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--inventario" id="tabla-inventario">
+            <thead>
+              <tr>
+                <th data-orden="montura">Montura</th>
+                <th data-orden="forma">Forma</th>
+                <th data-orden="material">Material y color</th>
+                <th data-orden="stock">Stock</th>
+                <th data-orden="dias">Días sin venta</th>
+                <th data-orden="capital">Capital inmovilizado</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Ventas -->
+    <section class="vista" data-vista="ventas">
+      <div class="rejilla rejilla--dos">
+        <article class="tarjeta">
+          <h3>Registrar venta</h3>
+          <p class="nota">La venta descuenta una unidad y actualiza la última fecha de venta en la misma transacción.</p>
+          <form id="form-venta" class="formulario">
+            <label class="campo"><span>Montura con stock</span>
+              <select id="venta-montura" name="montura_id" required></select>
+            </label>
+            <label class="campo"><span>ID de recomendación (opcional)</span>
+              <input type="text" name="recomendacion_id" placeholder="ev-xxxx">
+            </label>
+            <button class="boton boton--primario" type="submit">Confirmar venta</button>
+            <p class="aviso" id="aviso-venta" hidden></p>
+          </form>
+        </article>
+        <article class="tarjeta">
+          <h3>Últimas ventas</h3>
+          <div class="tabla-scroll">
+            <table class="tabla" id="tabla-ventas">
+              <thead><tr><th>Fecha</th><th>Montura</th><th>Precio</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Reportes -->
+    <section class="vista" data-vista="reportes">
+      <div class="fila-filtros tarjeta">
+        <label class="campo"><span>Periodo del reporte</span>
+          <select id="reporte-dias">
+            <option value="7">Últimos 7 días</option>
+            <option value="30" selected>Últimos 30 días</option>
+            <option value="90">Últimos 90 días</option>
+          </select>
+        </label>
+        <button class="boton boton--primario" id="btn-reporte">Actualizar vista previa</button>
+        <div class="acciones acciones--separadas">
+          <a class="boton boton--secundario" id="btn-reporte-pdf" href="#" target="_blank" rel="noopener">Descargar PDF</a>
+          <a class="boton boton--fantasma" id="btn-reporte-csv" href="#">Descargar CSV</a>
+        </div>
+      </div>
+      <article class="tarjeta" id="reporte-preview">
+        <p class="nota">Generando vista previa…</p>
+      </article>
+    </section>
+
+    <!-- QR -->
+    <section class="vista" data-vista="qr">
+      <div class="rejilla rejilla--dos">
+        <article class="tarjeta">
+          <h3>Enlace del catálogo</h3>
+          <p class="enlace-caja" id="caja-enlace">—</p>
+          <p class="nota">localhost solo funciona en este equipo. No es un enlace público ni un servicio en la nube.</p>
+          <div class="acciones">
+            <button class="boton boton--secundario" id="btn-copiar-enlace">Copiar enlace</button>
+            <a class="boton boton--primario" id="btn-descargar-qr" href="#" download="qr-optica.png">Descargar QR</a>
+          </div>
+        </article>
+        <article class="tarjeta tarjeta--centrada">
+          <img id="imagen-qr" alt="Código QR del catálogo de la óptica" width="260" height="260">
+          <p class="nota">El QR apunta al catálogo actualizado de esta óptica.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- Formulario de montura -->
+<div class="modal" id="modal-montura" hidden>
+  <div class="modal__caja modal__caja--ancha" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-montura">
+    <div class="modal__cabecera">
+      <h2 id="titulo-modal-montura">Nueva montura</h2>
+      <button class="boton boton--mini" data-cerrar-modal aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-montura" class="formulario formulario--rejilla">
+      <input type="hidden" name="id">
+      <label class="campo"><span>Marca *</span><input name="marca" required maxlength="60"></label>
+      <label class="campo"><span>Modelo *</span><input name="modelo" required maxlength="60"></label>
+      <label class="campo"><span>Forma *</span>
+        <select name="forma" required>
+          <option value="ovalado">Ovalado</option><option value="redondo">Redondo</option>
+          <option value="cuadrado">Cuadrado</option><option value="corazon">Corazón</option>
+          <option value="oblongo">Oblongo</option><option value="diamante">Diamante</option>
+          <option value="rectangular">Rectangular</option><option value="gato">Gato (cat eye)</option>
+          <option value="aviador">Aviador</option>
+        </select>
+      </label>
+      <label class="campo"><span>Estilo *</span>
+        <select name="estilo" required>
+          <option value="clasico">Clásico</option><option value="moderno">Moderno</option>
+          <option value="deportivo">Deportivo</option><option value="elegante">Elegante</option>
+        </select>
+      </label>
+      <label class="campo"><span>Material *</span>
+        <select name="material" required>
+          <option value="acetato">Acetato</option><option value="metal">Metal</option>
+          <option value="titanio">Titanio</option><option value="acero">Acero</option>
+        </select>
+      </label>
+      <label class="campo"><span>Color *</span><input name="color" required maxlength="60"></label>
+      <label class="campo"><span>Familia de color *</span>
+        <select name="familia_color" required>
+          <option value="calida">Cálida</option><option value="fria">Fría</option>
+          <option value="neutra">Neutra</option>
+        </select>
+      </label>
+      <label class="campo"><span>Formas compatibles</span>
+        <input name="formas_comp" placeholder="ovalado, redondo">
+      </label>
+      <label class="campo"><span>Ancho total (mm) *</span><input name="ancho_tot_mm" type="number" step="0.1" required></label>
+      <label class="campo"><span>Ancho de lente (mm) *</span><input name="ancho_lente_mm" type="number" step="0.1" required></label>
+      <label class="campo"><span>Alto de lente (mm) *</span><input name="alto_lente_mm" type="number" step="0.1" required></label>
+      <label class="campo"><span>Puente (mm) *</span><input name="puente_mm" type="number" step="0.1" required></label>
+      <label class="campo"><span>Precio venta (S/) *</span><input name="precio" type="number" step="0.01" required></label>
+      <label class="campo"><span>Costo compra (S/)</span><input name="precio_compra" type="number" step="0.01" placeholder="opcional"></label>
+      <label class="campo"><span>Stock *</span><input name="stock" type="number" min="0" step="1" required></label>
+      <label class="campo"><span>Imagen PNG</span>
+        <select name="imagen" id="select-imagen"></select>
+      </label>
+      <label class="casilla"><input type="checkbox" name="activa" checked><span>Activa (visible y recomendable)</span></label>
+      <label class="casilla"><input type="checkbox" name="impulsar"><span>Impulsar (solo desempata entre elegibles)</span></label>
+      <div class="acciones acciones--ancho">
+        <button class="boton boton--primario" type="submit">Guardar montura</button>
+        <button class="boton boton--fantasma" type="button" data-cerrar-modal>Cancelar</button>
+      </div>
+      <p class="aviso acciones--ancho" id="aviso-montura" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script id="datos-optica" type="application/json">
+{{ {"modo": modo} | tojson }}
+</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/paginas/panel-optica.js') }}"></script>
+{% endblock %}

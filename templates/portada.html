@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block titulo %}OptiVision IA · Encuentra tu montura ideal{% endblock %}
+{% block nav %}
+<a href="#inicio" aria-current="page">Inicio</a>
+<a href="#como-funciona">¿Cómo funciona?</a>
+<a href="#para-opticas">Para Ópticas</a>
+{% endblock %}
+{% block nav_acciones %}
+<a class="boton boton--contorno" href="{{ url_for('acceso_optica') }}">Iniciar sesión</a>
+{% if opticas %}
+<a class="boton boton--primario" href="{{ url_for('cliente', optica_id=opticas[0].id) }}">Probar ahora</a>
+{% else %}
+<a class="boton boton--primario" href="#accesos">Probar ahora</a>
+{% endif %}
+{% endblock %}
+{% block contenido %}
+<div class="contenedor" id="inicio">
+  <section class="panel-hero" aria-labelledby="titulo-portada">
+    <div class="hero">
+      <div class="hero__texto">
+        <h1 id="titulo-portada">Encuentra la montura ideal con Inteligencia Artificial</h1>
+        <p class="hero__entrada">
+          Analiza tu rostro, colorimetría y estilo para recomendarte lentes que
+          realmente te favorezcan.
+        </p>
+        <div class="hero__acciones">
+          {% if opticas %}
+          <a class="boton boton--primario" href="{{ url_for('cliente', optica_id=opticas[0].id) }}">
+            Comenzar análisis
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+          </a>
+          {% else %}
+          <a class="boton boton--primario" href="#accesos">Comenzar análisis</a>
+          {% endif %}
+          <a class="boton boton--contorno" href="{{ url_for('acceso_optica') }}">Ingresar como óptica</a>
+        </div>
+        <ul class="hero__ventajas">
+          <li class="ventaja">
+            <span class="ventaja__icono" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5c3.6 0 6 2.6 6 6.1 0 4-2.6 8.9-6 8.9s-6-4.9-6-8.9c0-3.5 2.4-6.1 6-6.1Z"/><path d="M7.2 7.6h.01M12.8 7.6h.01M7.6 12c1.4 1.1 3.4 1.1 4.8 0"/></svg>
+            </span>
+            <span>Análisis facial</span>
+          </li>
+          <li class="ventaja">
+            <span class="ventaja__icono" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5s5.4 6 5.4 9.5A5.4 5.4 0 0 1 4.6 12C4.6 8.5 10 2.5 10 2.5Z"/></svg>
+            </span>
+            <span>Colorimetría personalizada</span>
+          </li>
+          <li class="ventaja">
+            <span class="ventaja__icono" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="6.5" height="5.5" rx="2.4"/><rect x="11.5" y="6" width="6.5" height="5.5" rx="2.4"/><path d="M8.5 8.6h3M5.2 6 4 3.6M14.8 6 16 3.6"/></svg>
+            </span>
+            <span>Prueba virtual en tiempo real</span>
+          </li>
+          <li class="ventaja">
+            <span class="ventaja__icono" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m10 2.8 2.2 4.4 4.9.7-3.5 3.5.8 4.8-4.4-2.3-4.4 2.3.8-4.8L2.9 7.9l4.9-.7L10 2.8Z"/></svg>
+            </span>
+            <span>Recomendaciones inteligentes</span>
+          </li>
+        </ul>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__blob">
+          <img src="{{ url_for('static', filename='img/hero-portada.jpg') }}"
+               alt="Mujer con una montura de acetato oscura sobre fondo beige" width="1024" height="1024">
+        </div>
+        <div class="hero__tarjeta hero__tarjeta--rostro">
+          <span class="hero__icono" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5c3.6 0 6 2.6 6 6.1 0 4-2.6 8.9-6 8.9s-6-4.9-6-8.9c0-3.5 2.4-6.1 6-6.1Z"/><path d="M7.2 7.6h.01M12.8 7.6h.01M7.6 12c1.4 1.1 3.4 1.1 4.8 0"/></svg>
+          </span>
+          <div><small>Rostro</small><strong>Ovalado</strong></div>
+        </div>
+        <div class="hero__tarjeta hero__tarjeta--subtono">
+          <span class="hero__icono" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5s5.4 6 5.4 9.5A5.4 5.4 0 0 1 4.6 12C4.6 8.5 10 2.5 10 2.5Z"/></svg>
+          </span>
+          <div><small>Subtono</small><strong>Cálido</strong></div>
+        </div>
+        <div class="hero__tarjeta hero__tarjeta--estilo">
+          <span class="hero__icono" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="6.5" height="5.5" rx="2.4"/><rect x="11.5" y="6" width="6.5" height="5.5" rx="2.4"/><path d="M8.5 8.6h3"/></svg>
+          </span>
+          <div><small>Estilo sugerido</small><strong>Clásico · Moderno</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="seccion" id="como-funciona">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <p class="etiqueta">Cómo funciona</p>
+      <h2>Del rostro a la montura en cuatro pasos</h2>
+      <p class="nota">
+        Necesitas aceptar el consentimiento antes de usar la cámara. La foto y los
+        puntos faciales se procesan en tu equipo y se descartan al cerrar la pestaña.
+      </p>
+    </div>
+    <div class="rejilla rejilla--cuatro">
+      <article class="tarjeta">
+        <p class="pildora">Paso 1</p>
+        <h3>Captura tu rostro</h3>
+        <p class="nota">
+          Usa la cámara o sube una foto JPG/PNG. Antes de activarla aceptas el
+          consentimiento y ves cuánto se conserva la imagen.
+        </p>
+      </article>
+      <article class="tarjeta">
+        <p class="pildora">Paso 2</p>
+        <h3>Analiza tus proporciones</h3>
+        <p class="nota">
+          Detectamos 468 puntos con un modelo local y estimamos forma de rostro,
+          medidas y subtono de piel de manera orientativa.
+        </p>
+      </article>
+      <article class="tarjeta">
+        <p class="pildora">Paso 3</p>
+        <h3>Recibe recomendaciones</h3>
+        <p class="nota">
+          Filtramos solo monturas activas y con stock de la óptica, ordenadas por
+          compatibilidad con tu forma, tu paleta y tu medida.
+        </p>
+      </article>
+      <article class="tarjeta">
+        <p class="pildora">Paso 4</p>
+        <h3>Pruébala en vivo</h3>
+        <p class="nota">
+          La montura sigue tus ojos al mover o inclinar la cabeza. Puedes comparar
+          hasta tres modelos y descargar una imagen si lo pides.
+        </p>
+      </article>
+    </div>
+    <p class="nota nota--centro" style="margin-top:1.4rem">
+      La clasificación y la colorimetría son heurísticas de demostración: la medición
+      definitiva se realiza en la óptica.
+    </p>
+  </div>
+</section>
+
+<section class="seccion" id="para-opticas">
+  <div class="contenedor">
+    <div class="rejilla rejilla--dos">
+      <article class="tarjeta tarjeta--suave">
+        <p class="etiqueta">Para ópticas</p>
+        <h2>Tu catálogo, tus ventas y tu inventario en un solo panel</h2>
+        <p class="nota">
+          Cada óptica administra su propio catálogo y ve únicamente sus cifras.
+          El panel se alimenta de los eventos reales de la demo, sin números escritos a mano.
+        </p>
+        <ul class="lista-check">
+          <li>Catálogo con stock, costo, precio y monturas impulsadas.</li>
+          <li>Ranking de ventas, pruebas virtuales y recomendaciones.</li>
+          <li>Alertas de baja rotación y capital inmovilizado.</li>
+          <li>QR del catálogo y reportes en PDF o CSV.</li>
+        </ul>
+        <a class="boton boton--primario" href="{{ url_for('acceso_optica') }}">Entrar al panel de óptica</a>
+        <p class="dato" style="margin-top:0.7rem">Demo GNO: gno@demo.local · Demo1234 + trabajador.gno@demo.local · Trabajo1234</p>
+      </article>
+      <div class="tarjeta panel-vista" aria-hidden="true">
+        <div class="vista-previa">
+          <div class="vista-previa__lado">
+            <span class="vista-previa__marca">OptiVision IA</span>
+            <i class="vista-previa__item vista-previa__item--activo"></i>
+            <i class="vista-previa__item"></i>
+            <i class="vista-previa__item"></i>
+            <i class="vista-previa__item"></i>
+          </div>
+          <div class="vista-previa__cuerpo">
+            <div class="vista-previa__fila">
+              <span class="vista-previa__titulo">Panel de la óptica</span>
+              <span class="vista-previa__pastilla"></span>
+            </div>
+            <div class="vista-previa__metricas">
+              <div><i></i><b></b><span></span></div>
+              <div><i></i><b></b><span></span></div>
+              <div><i></i><b></b><span></span></div>
+            </div>
+            <div class="vista-previa__bloque">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="vista-previa__anillo"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="accesos">
+  <div class="contenedor">
+    <div class="seccion__titulo">
+      <p class="etiqueta">Accesos de la demo</p>
+      <h2>Tres roles, cada uno con su vista</h2>
+      <p class="nota">Datos ficticios, moneda en soles y sin servicios en la nube.</p>
+    </div>
+    <div class="rejilla rejilla--tres">
+      <article class="tarjeta tarjeta--acceso">
+        <span class="pildora">Cliente</span>
+        <h3>Analizar y probar</h3>
+        <p class="nota">
+          Consentimiento, cámara o foto, resultado con proporciones, recomendaciones
+          filtrables, favoritos y prueba virtual en vivo.
+        </p>
+        <p class="dato">Duración típica: 2–3 minutos.</p>
+        {% if opticas %}
+        <div class="opticas-lista">
+          {% for optica in opticas %}
+          <a class="boton boton--secundario" href="{{ url_for('cliente', optica_id=optica.id) }}">
+            {{ optica.nombre_comercial }}
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="aviso">No hay ópticas activas. Actívalas desde el panel admin.</p>
+        {% endif %}
+      </article>
+      <article class="tarjeta tarjeta--acceso">
+        <span class="pildora">Óptica</span>
+        <h3>Catálogo y ventas</h3>
+        <p class="nota">
+          Alta y edición de monturas, importación CSV/XLSX, QR del catálogo, venta con
+          descuento de stock, ranking, baja rotación y capital inmovilizado.
+        </p>
+        <p class="dato">GNO: gno@demo.local · EcoLen: ecolen@demo.local · Demo1234</p>
+        <a class="boton boton--primario" href="{{ url_for('acceso_optica') }}">Abrir panel de óptica</a>
+      </article>
+      <article class="tarjeta tarjeta--acceso">
+        <span class="pildora">Admin</span>
+        <h3>Supervisión</h3>
+        <p class="nota">
+          Listado de ópticas con estado, suspensión sin perder catálogo y monitoreo de
+          análisis fallidos con alerta sobre 15 %.
+        </p>
+        <p class="dato">admin@demo.local · Admin1234</p>
+        <a class="boton boton--primario" href="{{ url_for('acceso_admin') }}">Abrir administración</a>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

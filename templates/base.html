@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block titulo %}OptiVision IA{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>👓</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base-global.css') }}">
+  {% block estilos %}{% endblock %}
+</head>
+<body class="{% block clase_cuerpo %}{% endblock %}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  {% block cabecera %}
+  <header class="cabecera-sitio">
+    <div class="contenedor cabecera-sitio__fila">
+      <a class="marca" href="{{ url_for('portada') }}" aria-label="OptiVision IA, inicio">
+        <svg class="marca__logo" viewBox="0 0 44 22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="2" y="4" width="16" height="14" rx="6"/>
+          <rect x="26" y="4" width="16" height="14" rx="6"/>
+          <path d="M18 10.5h8M11 4 9 1M33 4l2-3"/>
+        </svg>
+        <span>OptiVision <em>IA</em></span>
+      </a>
+      <nav class="nav-sitio" aria-label="Navegación principal">
+        {% block nav %}
+        <a href="{{ url_for('portada') }}">Inicio</a>
+        <a href="{{ url_for('portada') }}#como-funciona">¿Cómo funciona?</a>
+        <a href="{{ url_for('portada') }}#para-opticas">Para Ópticas</a>
+        {% endblock %}
+      </nav>
+      <div class="nav-acciones">
+        {% block nav_acciones %}
+        <a class="boton boton--contorno" href="{{ url_for('acceso_optica') }}">Iniciar sesión</a>
+        <a class="boton boton--primario" href="{{ url_for('portada') }}#accesos">Probar ahora</a>
+        {% endblock %}
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main id="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+
+  {% block pie %}
+  <footer class="pie">
+    <div class="contenedor pie__fila">
+      <p>OptiVision IA · demo local sin nube. Resultados orientativos, no diagnósticos.</p>
+      <p>Datos ficticios · Símbolo S/ · Foto y landmarks solo en memoria del navegador.</p>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,38 @@
+ID,Historia,Implementacion,Evidencia,Estado,Nota
+US01,Cámara frontal y foto hasta 10 MB con repetir/confirmar,"cliente-flujo.html + vision/camara.js (getUserMedia, límite 10 MB, createImageBitmap)",Revisión de código; sin prueba en dispositivo,NO EJECUTADO,Requiere dispositivo con cámara y permiso del usuario
+US02,Rechazar rostro ausente/cubierto o luz insuficiente y avanzar si es válido,"paginas/flujo-cliente.js analizarFoto + colorimetria.luminanciaRostro",Revisión de código; sin rostro real,NO EJECUTADO,Heurísticas documentadas en README
+US03,Proporciones, seis formas y confianza orientativa,vision/geometria-rostro.js clasificarForma,Revisión de código y umbrales documentados,NO EJECUTADO,Sin dataset facial etiquetado para medir exactitud
+US04,Tono de piel/cabello y paleta con aviso,colorimetria.js + paletas,Aviso visible y reglas documentadas,PARCIAL,Cabello no implementado; se declara como limitación
+US05,Resultado sencillo y acceso a recomendaciones,cliente-flujo.html panel-resultado,Revisión de código,NO EJECUTADO,Flujo visual no recorrido en navegador
+US06,Solo activas con stock de esa óptica y mensaje sin compatibles,core/recomendador.py elegibles,tests/test_api.py::test_recomendar_devuelve_motivo_y_solo_elegibles,APROBADO,
+US07,Motivo forma/color, porcentaje y etiqueta impulsada,core/recomendador.py + paginas/flujo-cliente.js,tests/test_recomendador.py (4 pruebas),APROBADO,
+US08,Filtros combinados sin repetir análisis,"app.py /api/recomendar (filtros) + paginas/flujo-cliente.js",Revisión de código,NO EJECUTADO,Filtros aplicados sobre elegibles ya calculados
+US09,Graduación solo en sesión con aviso profesional,No implementado,,NO IMPLEMENTADO,Documentado en docs/limitaciones.md
+US10,Guardar/listar/quitar favoritos de sesión,paginas/flujo-cliente.js Set en memoria,Revisión de código,NO EJECUTADO,
+US11,Detalle con marca modelo material medidas y precio,paginas/flujo-cliente.js pintarDetalleMontura,Revisión de código,PARCIAL,Unidades si stock bajo implementado; no verificado en navegador
+US12,Composición alineada a ojos/nariz con aviso y tiempo real,vision/probador-virtual.js Probador + vision/modelo-rostro.js (portado de optimision_ia.py),"Verificación numérica en navegador con landmarks sintéticos: ancho 58 vs 58.4 px; centro exacto; inclinación coherente",PARCIAL,Geometría verificada sin cámara; seguimiento con rostro real pendiente
+US13,Comparar 2-3 sobre la misma foto y bloquear la cuarta,paginas/flujo-cliente.js abrirComparacion + /api/selecciones,"tests/test_api.py::test_seleccion_bloquea_cuarta_montura",PARCIAL,API bloquea 4; UI implementada sin verificación visual
+US14,Enlace de selección sin foto ni datos y vencimiento 7 días,core/almacenamiento.py crear_seleccion + /seleccion/<token>,"tests/test_api.py::test_seleccion_compartida_sin_datos_personales y test_seleccion_vencida",APROBADO,
+US15,Alta activa con campos obligatorios y foto visible,"POST /api/optica/monturas + modal",tests/test_api.py (edición y validaciones),PARCIAL,Alta cubierta por validaciones; sin prueba dedicada de alta
+US16,Plantilla CSV/XLSX e importación parcial con reporte,/api/optica/importar + _leer_importacion,tests/test_api.py::test_importacion_reporta_filas_invalidas,APROBADO,
+US17,Editar desactivar y reactivar,"PATCH /api/optica/monturas/<id>",tests/test_api.py::test_edicion_actualiza_precio_y_stock,APROBADO,
+US18,Stock no negativo y cero excluye,"validaciones.entero + inventario.registrar_venta",tests/test_api.py::test_stock_negativo_es_rechazado y test_venta_descuenta_stock,APROBADO,
+US19,QR descargable que abre catálogo actualizado,/api/optica/qr + reportes.qr_png,tests/test_api.py::test_descargas_pdf_csv_y_qr,PARCIAL,QR verificado como PNG; lectura con teléfono no probada
+US20,Impulso solo entre compatibles y quitar impulso,recomendador BONO_IMPULSO,tests/test_recomendador.py::test_impulso_solo_desempata,APROBADO,El porcentaje no se altera
+US21,Venta con fecha descuento de una unidad y vínculo,inventario.registrar_venta,"tests/test_inventario.py + tests/test_api.py",APROBADO,Idempotente por ID
+US22,Ranking por periodo con gráfico y estado vacío,inventario.metricas + paginas/panel-optica.js,Revisión de código; dashboard probado por API,PARCIAL,Estado vacío implementado sin prueba visual
+US23,Umbral configurable y quitar alerta tras venta,inventario.es_baja_rotacion,tests/test_inventario.py::test_umbral_baja_rotacion_es_estricto,APROBADO,Criterio estricto: 90 no marca
+US24,Capital por costo de compra con desglose,inventario.capital_inmovilizado,tests/test_inventario.py + test_dashboard_reporta_capital,APROBADO,Incluye stock inactivo con baja rotación
+US25,Sugerencias de reposición y PDF,inventario.sugerencias_reposicion + reportes.pdf_sugerencias,tests/test_api.py::test_descargas_pdf_csv_y_qr,PARCIAL,Reglas no cubiertas por prueba automática
+US26,Registro con RUC correo único y confirmación,cuentas.crear_cuenta + /api/registro,tests/test_api.py::test_registro_rechaza_correo_duplicado y test_registro_valida_ruc,APROBADO,Buzón simulado local
+US27,Login con error genérico y recuperación,cuentas.validar_credenciales + /api/recuperacion,tests/test_api.py::test_login_generico_con_clave_erronea,PARCIAL,Recuperación no cubierta por prueba
+US28,Listado de ópticas con suspensión sin perder catálogo,/api/admin/opticas,PATCH y /cliente/<id>,tests/test_api.py::test_admin_suspende_y_reactiva_conservando_catalogo,APROBADO,
+US29,Monitoreo con alerta sobre 15%,/api/admin/monitoreo,tests/test_api.py::test_monitoreo_umbral_15_por_ciento,APROBADO,15.0 sin alerta y 16.0 con alerta
+US30,Consentimiento previo con registro de fecha y finalidad,/api/consentimiento,tests/test_api.py::test_consentimiento_exige_aceptacion,APROBADO,No se guarda imagen
+US31,Rendimiento 10 s y 3 s con indicador,Indicador de duración en paginas/flujo-cliente.js,Revisión de código,NO EJECUTADO,No se midió en 4G ni en dispositivo objetivo
+US32,HTTPS si hay transmisión y borrado de foto en 24-48 h,Procesamiento solo en Canvas; sin subida de imágenes,Diseño y revisión de código,PARCIAL,No aplica HTTPS porque no hay transmisión; borrado al cerrar pestaña
+US33,Separación entre ópticas y rechazo de acceso cruzado,requiere_rol + _optica_de,tests/test_api.py::test_acceso_cruzado_entre_opticas_es_rechazado,APROBADO,No equivale a auditoría de seguridad
+US34,Disponibilidad mensual y notificación de caídas,No implementado,,NO APLICABLE,Entorno local sin nube ni monitoreo externo
+US35,Últimas dos versiones de Chrome/Safari y rotación,responsive CSS,Revisión de código,NO EJECUTADO,No se probó en iOS/Android ni en Safari
+US36,Usuario nuevo en menos de 3 minutos y 4/5 sin ayuda,Flujo de cinco pasos,Revisión de código,NO EJECUTADO,Requiere participantes reales
+US37,Exactitud mayor o igual a 80% con rostros etiquetados,clasificarForma heurístico,Revisión de código,NO EJECUTADO,Sin dataset etiquetado ni autorización de datos faciales

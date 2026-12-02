@@ -1,0 +1,10 @@
+{
+  "name": "optivision-ia-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recursos locales de MediaPipe Tasks Vision para la demo OptiVision IA",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14"
+  }
+}

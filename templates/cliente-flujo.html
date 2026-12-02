@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+{% block titulo %}{{ optica.nombre_comercial }} · OptiVision IA{% endblock %}
+{% block clase_cuerpo %}cuerpo--app{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pagina-cliente.css') }}">
+{% endblock %}
+{% block cabecera %}{% endblock %}
+{% block pie %}{% endblock %}
+{% block contenido %}
+<div class="app">
+  <aside class="lateral" aria-label="Navegación de la sesión">
+    <a class="lateral__marca" href="{{ url_for('portada') }}" aria-label="OptiVision IA, inicio">
+      <svg viewBox="0 0 44 22" width="34" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <rect x="2" y="4" width="16" height="14" rx="6"/>
+        <rect x="26" y="4" width="16" height="14" rx="6"/>
+        <path d="M18 10.5h8M11 4 9 1M33 4l2-3"/>
+      </svg>
+      <span>OptiVision <em>IA</em></span>
+    </a>
+    <nav class="lateral__nav" aria-label="Secciones">
+      <a class="lateral__enlace" href="{{ url_for('portada') }}">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8.7 10 3l7 5.7V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1Z"/></svg>
+        Inicio
+      </a>
+      <button class="lateral__enlace" type="button" data-ir="captura">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h3l1.2-2h5.6L14 7h3v9H3z"/><circle cx="10" cy="11.4" r="2.8"/></svg>
+        Análisis y prueba
+      </button>
+      <button class="lateral__enlace" type="button" data-ir="monturas">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="6" width="6.5" height="5.5" rx="2.4"/><rect x="11.5" y="6" width="6.5" height="5.5" rx="2.4"/><path d="M8.5 8.6h3M5.2 6 4 3.6M14.8 6 16 3.6"/></svg>
+        Recomendaciones
+      </button>
+      <button class="lateral__enlace" type="button" data-ver-catalogo>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 6.5h15v7h-15z"/><path d="M5 10h4M11 10h4M9 6.5V10M11 6.5V10"/></svg>
+        Ver monturas
+      </button>
+      <button class="lateral__enlace" type="button" data-abrir-favoritos>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 16.5S3.5 12.7 3.5 8.6A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 6.5 2.6c0 4.1-6.5 7.9-6.5 7.9Z"/></svg>
+        Favoritos
+      </button>
+      <button class="lateral__enlace" type="button" data-abrir-comparar>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3v14M15 3v14M2 6h6M12 14h6"/></svg>
+        Comparar
+      </button>
+      <button class="lateral__enlace" type="button" data-ir="resultado">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M4 17c0-3 3-4.6 6-4.6s6 1.6 6 4.6"/></svg>
+        Mi análisis
+      </button>
+    </nav>
+  </aside>
+
+  <div class="app__cuerpo">
+    <header class="app-barra">
+      <div>
+        <p class="app-barra__miga">Sesión con {{ optica.nombre_comercial }} · catálogo multióptica</p>
+        <h1>Análisis y prueba virtual</h1>
+      </div>
+      <span class="avatar" aria-hidden="true">{{ optica.nombre_comercial[:2] }}</span>
+    </header>
+
+    <ol class="pasos" id="pasos" aria-label="Progreso">
+      <li data-paso="consentimiento" class="activo"><span class="pasos__num">1</span> Consentimiento</li>
+      <li data-paso="captura"><span class="pasos__num">2</span> Captura</li>
+      <li data-paso="resultado"><span class="pasos__num">3</span> Análisis</li>
+      <li data-paso="monturas"><span class="pasos__num">4</span> Monturas</li>
+      <li data-paso="prueba"><span class="pasos__num">5</span> Prueba</li>
+    </ol>
+
+    <div class="barra-estado" id="barra-estado" hidden>
+      <span class="punto-estado" id="punto-estado"></span>
+      <span id="texto-estado">Estado</span>
+      <span class="barra-estado__extra" id="estado-extra"></span>
+    </div>
+
+    <!-- Paso 1 -->
+    <section class="panel-paso activo" id="panel-consentimiento" aria-labelledby="titulo-consent">
+      <div class="rejilla rejilla--consentimiento">
+        <article class="tarjeta">
+          <p class="etiqueta">Antes de empezar</p>
+          <h2 id="titulo-consent">Tu rostro, tus reglas</h2>
+          <p class="nota">
+            Esta demo usa tu cámara o una foto que subas para estimar proporciones
+            faciales orientativas, una paleta de color aproximada y monturas compatibles
+            con el stock de {{ optica.nombre_comercial }}.
+          </p>
+          <ul class="lista-check">
+            <li>El procesamiento ocurre <strong>en tu navegador</strong>; no se envían imágenes al servidor.</li>
+            <li>La foto y los puntos faciales viven <strong>solo en memoria</strong> y se descartan al cerrar la pestaña.</li>
+            <li>Duración aproximada: 2–3 minutos. Puedes cancelar en cualquier momento.</li>
+            <li>Resultado <strong>orientativo</strong>, no diagnóstico médico ni medición oficial.</li>
+            <li>Referencia normativa: Ley N.° 29733 de protección de datos personales (Perú); esta demo no declara certificación legal.</li>
+            <li>Puedes exportar una imagen solo si lo pides explícitamente.</li>
+          </ul>
+          <label class="casilla">
+            <input type="checkbox" id="check-consentimiento">
+            <span>Acepto el tratamiento local de mi imagen para este asesoramiento orientativo.</span>
+          </label>
+          <p class="aviso" id="aviso-consentimiento" hidden>Debes marcar la casilla para continuar.</p>
+          <div class="acciones">
+            <button class="boton boton--primario" id="btn-consentir" disabled>Aceptar y continuar</button>
+            <a class="boton boton--fantasma" href="{{ url_for('portada') }}">Cancelar</a>
+          </div>
+        </article>
+        <aside class="columna-lateral">
+          <article class="tarjeta tarjeta--suave">
+            <h3>Cómo funciona</h3>
+            <ol class="lista-numerada">
+              <li>Detectamos 468 puntos del rostro con un modelo local.</li>
+              <li>Calculamos proporciones y las comparamos con seis formas.</li>
+              <li>Medimos color de piel de forma aproximada y advertimos si la luz no alcanza.</li>
+              <li>Filtramos solo monturas activas y con stock de esta óptica.</li>
+              <li>Probamos la montura sobre tu cara en tiempo real y puedes descargar un PNG.</li>
+            </ol>
+            <p class="nota">Si no tienes cámara o no quieres usarla, puedes subir una foto JPG o PNG de hasta 10 MB.</p>
+          </article>
+          <p class="nota nota--pie">Análisis orientativo. No reemplaza la evaluación profesional.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Paso 2 -->
+    <section class="panel-paso" id="panel-captura" aria-labelledby="titulo-captura">
+      <div class="rejilla rejilla--visor">
+        <article class="tarjeta tarjeta--visor">
+          <div class="visor-camara" id="visor-camara">
+            <video id="video" playsinline muted></video>
+            <canvas id="canvas-malla" class="capa"></canvas>
+            <canvas id="canvas-tryon" class="capa" hidden></canvas>
+            <div class="hud" id="hud">
+              <span id="hud-resolucion">— × — px</span>
+              <span id="hud-ppp">≈ — ppp</span>
+              <span id="hud-fps">— FPS</span>
+              <span id="hud-landmarks">0 landmarks</span>
+            </div>
+            <div class="hud hud--inferior" id="hud-inferior">
+              <span id="hud-rostro">Esperando permiso de cámara</span>
+              <span id="hud-modelo">Modelo: sin cargar</span>
+            </div>
+            <div class="velo" id="velo-camara">
+              <p id="velo-texto">Cámara en pausa. Pulsa «Encender cámara» cuando quieras.</p>
+              <button class="boton boton--primario" id="btn-encender">Encender cámara</button>
+            </div>
+          </div>
+          <div class="controles-camara">
+            <button class="boton boton--primario" id="btn-capturar" disabled>Capturar foto</button>
+            <button class="boton boton--secundario" id="btn-probar-directo">Probar montura en vivo</button>
+            <label class="boton boton--secundario">
+              Subir foto
+              <input type="file" id="input-foto" accept="image/jpeg,image/png" hidden>
+            </label>
+            <button class="boton boton--fantasma" id="btn-malla">Ocultar malla</button>
+            <button class="boton boton--fantasma" id="btn-apagar" disabled>Apagar cámara</button>
+          </div>
+          <p class="nota" id="nota-captura">Mira de frente, con luz pareja y sin lentes de sol. La malla confirma que el rostro está detectado.</p>
+        </article>
+
+        <aside class="columna-lateral">
+          <article class="tarjeta">
+            <div class="tarjeta__cabecera">
+              <h3 id="titulo-captura">Qué revisamos</h3>
+              <span class="pildora pildora--ok">En vivo</span>
+            </div>
+            <ul class="fichas" id="lista-validaciones">
+              <li data-check="rostro">
+                <span class="ficha__icono" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.8c3.4 0 5.7 2.4 5.7 5.7 0 3.8-2.5 8.4-5.7 8.4s-5.7-4.6-5.7-8.4c0-3.3 2.3-5.7 5.7-5.7Z"/><path d="M7.4 7.7h.01M12.6 7.7h.01M7.8 11.8c1.3 1 3.1 1 4.4 0"/></svg></span>
+                <span class="ficha__texto"><small>Rostro</small><strong>Un solo rostro visible y completo</strong></span>
+                <span class="ficha__punto" aria-hidden="true"></span>
+              </li>
+              <li data-check="luz">
+                <span class="ficha__icono" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.6 4.6 6 6M14 14l1.4 1.4M15.4 4.6 14 6M6 14l-1.4 1.4"/></svg></span>
+                <span class="ficha__texto"><small>Luz</small><strong>Iluminación suficiente sobre el rostro</strong></span>
+                <span class="ficha__punto" aria-hidden="true"></span>
+              </li>
+              <li data-check="nitidez">
+                <span class="ficha__icono" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2"/></svg></span>
+                <span class="ficha__texto"><small>Nitidez</small><strong>Imagen enfocada, sin movimiento</strong></span>
+                <span class="ficha__punto" aria-hidden="true"></span>
+              </li>
+              <li data-check="tamano">
+                <span class="ficha__icono" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5V3h2M15 3h2v2M17 15v2h-2M5 17H3v-2"/><rect x="6.5" y="6.5" width="7" height="7" rx="1.5"/></svg></span>
+                <span class="ficha__texto"><small>Encuadre</small><strong>Rostro dentro de la imagen</strong></span>
+                <span class="ficha__punto" aria-hidden="true"></span>
+              </li>
+            </ul>
+            <div class="medidor" id="medidor-nivel">
+              <span>Calidad heurística <strong id="medidor-texto">sin evaluar</strong></span>
+              <div class="medidor__barra"><i id="medidor-relleno"></i></div>
+            </div>
+            <div class="acciones acciones--columna">
+              <button class="boton boton--secundario" id="btn-repetir" disabled>Repetir captura</button>
+              <button class="boton boton--secundario" id="btn-analizar" disabled>Analizar foto</button>
+            </div>
+            <p class="nota nota--pie">La detección se ejecuta cada segundo sobre una copia de 320 px para no saturar el equipo.</p>
+          </article>
+          <p class="nota nota--pie">Análisis orientativo. No reemplaza la evaluación profesional.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Paso 3 -->
+    <section class="panel-paso" id="panel-resultado" aria-labelledby="titulo-resultado">
+      <div class="rejilla rejilla--resultado">
+        <article class="tarjeta">
+          <div class="tarjeta__cabecera">
+            <h2 id="titulo-resultado">Tu análisis orientativo</h2>
+            <span class="pildora">Procesado local</span>
+          </div>
+          <div class="resultado-forma">
+            <div class="foto-resultado">
+              <canvas id="canvas-foto" width="360" height="480"></canvas>
+              <span class="marca-local">procesado en tu navegador</span>
+            </div>
+            <div class="resultado-datos">
+              <p class="etiqueta">Forma estimada</p>
+              <p class="forma-grande" id="forma-rostro">—</p>
+              <p class="confianza" id="confianza-forma">confianza —</p>
+              <div class="tabla-proporciones" id="tabla-proporciones"></div>
+            </div>
+          </div>
+          <p class="nota" id="nota-forma"></p>
+        </article>
+
+        <aside class="columna-lateral">
+          <article class="tarjeta">
+            <div class="tarjeta__cabecera">
+              <h3>Colorimetría aproximada</h3>
+              <span class="pildora">RGB</span>
+            </div>
+            <dl class="datos-color" id="datos-color"></dl>
+            <p class="etiqueta">Paleta sugerida</p>
+            <div class="paleta" id="paleta-piel"></div>
+            <label class="campo">
+              <span>Ajuste manual de subtono</span>
+              <select id="ajuste-subtono">
+                <option value="">Usar el detectado</option>
+                <option value="calida">Cálido</option>
+                <option value="fria">Frío</option>
+                <option value="neutra">Neutro</option>
+              </select>
+            </label>
+            <p class="aviso aviso--suave" id="aviso-color">
+              Muestreo RGB con mediana en cinco parches. No es colorimetría profesional;
+              la luz de la habitación altera el resultado y puedes ajustarlo a mano.
+            </p>
+            <div class="acciones acciones--columna">
+              <button class="boton boton--primario" id="btn-ver-monturas">Ver monturas compatibles</button>
+              <button class="boton boton--fantasma" id="btn-volver-captura">Volver a la captura</button>
+            </div>
+          </article>
+          <p class="nota nota--pie">Análisis orientativo. No reemplaza la evaluación profesional.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Paso 4 -->
+    <section class="panel-paso" id="panel-monturas" aria-labelledby="titulo-monturas">
+      <div class="cabecera-seccion">
+        <div>
+          <p class="etiqueta">Paso 4</p>
+          <h2 id="titulo-monturas">Tus recomendaciones</h2>
+          <p class="nota" id="resumen-recomendaciones">—</p>
+        </div>
+        <div class="acciones">
+          <button class="boton boton--primario" id="btn-ir-prueba">Probar en vivo</button>
+          <button class="boton boton--secundario" id="btn-ver-todas">Ver todas las monturas</button>
+          <button class="boton boton--secundario" id="btn-ver-favoritos">
+            Favoritos (<span id="contador-favoritos">0</span>)
+          </button>
+        </div>
+      </div>
+      <form class="filtros" id="form-filtros">
+        <label class="campo"><span>Estilo</span>
+          <select name="estilo">
+            <option value="">Todos</option>
+            <option value="clasico">Clásico</option>
+            <option value="moderno">Moderno</option>
+            <option value="deportivo">Deportivo</option>
+            <option value="elegante">Elegante</option>
+          </select>
+        </label>
+        <label class="campo"><span>Material</span>
+          <select name="material">
+            <option value="">Todos</option>
+            <option value="acetato">Acetato</option>
+            <option value="metal">Metal</option>
+            <option value="titanio">Titanio</option>
+            <option value="acero">Acero</option>
+          </select>
+        </label>
+        <label class="campo"><span>Color</span>
+          <select name="color">
+            <option value="">Todos</option>
+            <option value="negro">Negro</option>
+            <option value="carey">Carey</option>
+            <option value="dorado">Dorado</option>
+            <option value="azul">Azul</option>
+            <option value="calida">Familia cálida</option>
+            <option value="fria">Familia fría</option>
+            <option value="neutra">Familia neutra</option>
+          </select>
+        </label>
+        <label class="campo"><span>Precio máximo (S/)</span>
+          <input type="number" name="precio_max" min="0" step="10" placeholder="sin límite">
+        </label>
+        <div class="acciones">
+          <button class="boton boton--primario" type="submit">Aplicar</button>
+          <button class="boton boton--fantasma" type="reset" id="btn-limpiar-filtros">Limpiar</button>
+        </div>
+      </form>
+      <div class="rejilla rejilla--monturas" id="lista-monturas"></div>
+      <p class="vacio" id="vacio-monturas" hidden></p>
+      <div class="barra-comparar" id="barra-comparar" hidden>
+        <span id="texto-comparar">Comparando 0 de 3</span>
+        <div class="acciones">
+          <button class="boton boton--secundario" id="btn-comparar">Comparar seleccionadas</button>
+          <button class="boton boton--fantasma" id="btn-generar-enlace" disabled>Generar enlace</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo completo -->
+    <section class="panel-paso" id="panel-catalogo" aria-labelledby="titulo-catalogo">
+      <div class="cabecera-seccion">
+        <div>
+          <p class="etiqueta">Catálogo completo</p>
+          <h2 id="titulo-catalogo">Ver monturas</h2>
+          <p class="nota" id="resumen-catalogo">—</p>
+        </div>
+        <div class="acciones">
+          <button class="boton boton--fantasma" id="btn-volver-catalogo">Volver</button>
+        </div>
+      </div>
+      <form class="filtros" id="form-filtros-catalogo">
+        <label class="campo"><span>Empresa / óptica</span>
+          <select name="optica">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label class="campo"><span>Color</span>
+          <select name="color">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="campo"><span>Tipo de rostro</span>
+          <select name="rostro">
+            <option value="">Todos</option>
+            <option value="ovalado">Ovalado</option>
+            <option value="redondo">Redondo</option>
+            <option value="cuadrado">Cuadrado</option>
+            <option value="corazon">Corazón</option>
+            <option value="oblongo">Oblongo</option>
+            <option value="diamante">Diamante</option>
+          </select>
+        </label>
+        <label class="campo"><span>Precio máximo (S/)</span>
+          <input type="number" name="precio_max" min="0" step="10" placeholder="sin límite">
+        </label>
+        <div class="acciones">
+          <button class="boton boton--fantasma" type="reset">Limpiar</button>
+        </div>
+      </form>
+      <div class="rejilla rejilla--monturas" id="lista-catalogo"></div>
+      <p class="vacio" id="vacio-catalogo" hidden></p>
+    </section>
+
+    <!-- Paso 5 -->
+    <section class="panel-paso" id="panel-prueba" aria-labelledby="titulo-prueba">
+      <div class="cabecera-seccion">
+        <div>
+          <p class="etiqueta">Paso 5</p>
+          <h2 id="titulo-prueba">Prueba virtual en vivo</h2>
+          <p class="nota">Mueve e inclina la cabeza: la montura sigue tus ojos. Composición 2D, no oclusión 3D.</p>
+        </div>
+        <div class="acciones">
+          <button class="boton boton--fantasma" id="btn-volver-monturas">Volver a monturas</button>
+        </div>
+      </div>
+      <div class="rejilla rejilla--visor">
+        <article class="tarjeta tarjeta--visor">
+          <div class="visor-camara visor-camara--prueba" id="visor-prueba">
+            <video id="video-prueba" playsinline muted></video>
+            <canvas id="canvas-prueba" class="capa"></canvas>
+            <div class="hud" id="hud-prueba">
+              <span id="hud-prueba-modelo">Sin montura</span>
+              <span id="hud-prueba-fps">— FPS</span>
+              <span id="hud-prueba-escala">escala 1.00×</span>
+            </div>
+            <div class="velo" id="velo-prueba">
+              <p>Activa la cámara para probar la montura en tiempo real o usa la foto capturada.</p>
+              <button class="boton boton--primario" id="btn-activar-prueba">Activar cámara</button>
+            </div>
+          </div>
+          <div class="controles-prueba">
+            <select id="selector-montura" aria-label="Montura a probar"></select>
+            <div class="grupo-botones">
+              <button class="boton boton--mini" id="btn-izquierda" aria-label="Mover a la izquierda">◀</button>
+              <button class="boton boton--mini" id="btn-derecha" aria-label="Mover a la derecha">▶</button>
+              <button class="boton boton--mini" id="btn-arriba" aria-label="Mover arriba">▲</button>
+              <button class="boton boton--mini" id="btn-abajo" aria-label="Mover abajo">▼</button>
+              <button class="boton boton--mini" id="btn-menos" aria-label="Reducir">−</button>
+              <button class="boton boton--mini" id="btn-mas" aria-label="Agrandar">+</button>
+              <button class="boton boton--mini" id="btn-reset" aria-label="Reiniciar ajuste">⟲</button>
+            </div>
+            <div class="acciones">
+              <button class="boton boton--secundario" id="btn-toggle-malla-prueba">Malla</button>
+              <button class="boton boton--secundario" id="btn-capturar-prueba">Tomar foto</button>
+              <button class="boton boton--primario" id="btn-descargar">Descargar PNG</button>
+              <button class="boton boton--fantasma" id="btn-comparar-vista">Comparar favoritos</button>
+            </div>
+          </div>
+        </article>
+        <aside class="columna-lateral columna-lateral--prueba">
+          <article class="tarjeta" aria-live="polite">
+            <div class="tarjeta__cabecera">
+              <h3>Tú, ahora mismo</h3>
+              <span class="pildora" id="vivo-estado">esperando cámara</span>
+            </div>
+            <p class="etiqueta">Forma de rostro detectada</p>
+            <p class="forma-grande forma-grande--vivo" id="vivo-forma">—</p>
+            <hr class="separador-vivo">
+            <p class="etiqueta">Paleta de piel</p>
+            <div class="paleta" id="vivo-paleta"></div>
+          </article>
+
+          <article class="tarjeta">
+            <div class="tarjeta__cabecera">
+              <h3>Monturas para elegir</h3>
+              <span class="pildora" id="contador-probar">0</span>
+            </div>
+            <p class="etiqueta">Todas las monturas disponibles</p>
+            <div id="galeria-prueba" class="galeria-prueba"></div>
+            <p class="etiqueta">Detalles de la montura</p>
+            <div id="detalle-montura" class="detalle-montura">
+              <p class="nota">Elige una montura para ver marca, medidas, precio y compatibilidad.</p>
+            </div>
+            <div class="acciones acciones--columna">
+              <button class="boton boton--secundario" id="btn-favorito-prueba">Añadir a favoritos</button>
+              <button class="boton boton--fantasma" id="btn-volver-resultado">Volver al resultado</button>
+            </div>
+          </article>
+          <p class="nota nota--pie">Análisis orientativo. No reemplaza la evaluación profesional.</p>
+        </aside>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Comparación -->
+<div class="modal" id="modal-comparar" hidden>
+  <div class="modal__caja modal__caja--ancha" role="dialog" aria-modal="true" aria-labelledby="titulo-comparar">
+    <div class="modal__cabecera">
+      <h2 id="titulo-comparar">Comparar monturas</h2>
+      <button class="boton boton--mini" id="btn-cerrar-comparar" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="nota">Misma foto, misma geometría. El enlace de selección no incluye foto ni datos personales y vence en 7 días.</p>
+    <div class="rejilla rejilla--comparar" id="comparar-lienzos"></div>
+    <p class="aviso" id="aviso-comparar" hidden></p>
+  </div>
+</div>
+
+<!-- Detalle de montura -->
+<div class="modal" id="modal-detalle" hidden>
+  <div class="modal__caja modal__caja--ancha" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle">
+    <div class="modal__cabecera">
+      <h2 id="titulo-detalle">Detalle de la montura</h2>
+      <button class="boton boton--mini" id="btn-cerrar-detalle" aria-label="Cerrar detalle" data-foco-inicial>✕</button>
+    </div>
+    <div id="detalle-modal" class="detalle-modal"></div>
+  </div>
+</div>
+
+<!-- Favoritos -->
+<div class="modal" id="modal-favoritos" hidden>
+  <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="titulo-favoritos">
+    <div class="modal__cabecera">
+      <h2 id="titulo-favoritos">Favoritos de la sesión</h2>
+      <button class="boton boton--mini" id="btn-cerrar-favoritos" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="nota">Se guardan solo en memoria: al recargar la página se pierden.</p>
+    <div id="lista-favoritos" class="lista-favoritos"></div>
+    <p class="aviso" id="aviso-favoritos" hidden></p>
+  </div>
+</div>
+
+<script id="datos-iniciales" type="application/json">
+{{ {"optica": optica, "configuracion": configuracion} | tojson }}
+</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/paginas/flujo-cliente.js') }}"></script>
+{% endblock %}

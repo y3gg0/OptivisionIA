@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Selección compartida · OptiVision IA{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    {% if vencida or not seleccion %}
+    <div class="tarjeta tarjeta--centrada">
+      <p class="etiqueta">Enlace no disponible</p>
+      <h1>Selección no disponible</h1>
+      <p class="nota">El enlace no existe o ya venció (las selecciones duran 7 días).</p>
+      <a class="boton boton--primario" href="{{ url_for('portada') }}">Volver al inicio</a>
+    </div>
+    {% else %}
+    <div class="seccion__titulo">
+      <p class="etiqueta">{{ optica.nombre_comercial if optica else 'Óptica' }}</p>
+      <h1>Monturas seleccionadas</h1>
+      <p class="nota">Este enlace contiene solo modelos y precios: ninguna foto ni dato personal.
+        Vence el {{ seleccion.vence[:10] }}.</p>
+    </div>
+    <div class="rejilla rejilla--tres">
+      {% for montura in monturas %}
+      <article class="tarjeta">
+        <div class="miniatura"><img src="{{ montura.imagen }}" alt="{{ montura.marca }} {{ montura.modelo }}"></div>
+        <h3>{{ montura.marca }} {{ montura.modelo }}</h3>
+        <p class="dato">{{ montura.forma }} · {{ montura.color_nombre }} · {{ montura.material }}</p>
+        <p class="precio">S/ {{ '%.2f'|format(montura.precio / 100) }}</p>
+        <p class="dato">{{ montura.ancho_tot_mm }} mm total · lente {{ montura.ancho_lente_mm }} mm</p>
+        {% if montura.stock > 0 %}
+        <p class="pildora pildora--ok">Disponible</p>
+        {% else %}
+        <p class="pildora pildora--alerta">Agotada</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <p class="nota nota--centro" style="margin-top:1.4rem">Precios en soles peruanos (S/). Datos ficticios de demostración.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

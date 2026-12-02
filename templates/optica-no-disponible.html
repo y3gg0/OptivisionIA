@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Óptica no disponible · OptiVision IA{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <div class="contenedor">
+    <div class="tarjeta tarjeta--centrada">
+      <p class="etiqueta">Acceso bloqueado</p>
+      <h1>Esta óptica no está disponible</h1>
+      <p class="nota">
+        La óptica {{ optica_id }} no existe o fue suspendida por administración.
+        Su catálogo se conserva y vuelve a estar visible al reactivarla.
+      </p>
+      <a class="boton boton--primario" href="{{ url_for('portada') }}">Volver al inicio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

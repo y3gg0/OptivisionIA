@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: optivision-ia
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Un solo worker: el estado vive en data/estado.json con bloqueo de proceso.
+    startCommand: python scripts/seed_demo.py && gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
